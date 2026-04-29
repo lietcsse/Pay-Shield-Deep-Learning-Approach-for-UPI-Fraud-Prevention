@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}
+Transaction Result
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.result-card{
+background:white;
+padding:35px;
+border-radius:18px;
+max-width:600px;
+margin:auto;
+box-shadow:0 15px 35px rgba(0,0,0,0.15);
+text-align:center;
+}
+
+/* Risk meter */
+.meter{
+height:25px;
+background:#eee;
+border-radius:20px;
+overflow:hidden;
+margin-top:15px;
+}
+
+.meter-fill{
+height:100%;
+color:white;
+font-size:13px;
+line-height:25px;
+transition:0.6s ease-in-out;
+}
+
+.low{ background:#28a745; }
+.medium{ background:#ffc107; color:black; }
+.high{ background:#dc3545; }
+
+/* Badge */
+.badge{
+padding:6px 14px;
+border-radius:20px;
+font-weight:600;
+display:inline-block;
+margin-top:10px;
+}
+
+.badge-success{ background:#e6f4ea; color:#28a745; }
+.badge-danger{ background:#fdecea; color:#dc3545; }
+.badge-warning{ background:#fff3cd; color:#856404; }
+
+/* Buttons */
+.btn{
+padding:10px 15px;
+border-radius:10px;
+transition:0.3s;
+text-decoration:none;
+display:inline-block;
+}
+
+.btn-primary{ background:#1e3c72; color:white; }
+.btn-success{ background:#28a745; color:white; }
+
+.btn:hover{
+transform:scale(1.05);
+}
+
+</style>
+
+<div class="result-card">
+
+<h3>📊 Transaction Analysis</h3>
+<hr>
+
+<p><b>Sender:</b> {{ sender }}</p>
+<p><b>Channel:</b> {{ channel }}</p>
+<p><b>Type:</b> {{ transaction_type }}</p>
+<p><b>Amount:</b> ₹{{ amount }}</p>
+
+<!-- Fraud Decision -->
+{% if fraud_prob < 30 %}
+<div class="badge badge-success">SAFE TRANSACTION</div>
+{% elif fraud_prob < 70 %}
+<div class="badge badge-warning">SUSPICIOUS</div>
+{% else %}
+<div class="badge badge-danger">HIGH FRAUD RISK</div>
+{% endif %}
+
+<h5 class="mt-4">Fraud Risk Score</h5>
+
+<div class="meter">
+
+{% if fraud_prob < 30 %}
+<div class="meter-fill low" style="width:{{ fraud_prob }}%">
+{{ fraud_prob }}%
+</div>
+
+{% elif fraud_prob < 70 %}
+<div class="meter-fill medium" style="width:{{ fraud_prob }}%">
+{{ fraud_prob }}%
+</div>
+
+{% else %}
+<div class="meter-fill high" style="width:{{ fraud_prob }}%">
+{{ fraud_prob }}%
+</div>
+{% endif %}
+
+</div>
+
+<!-- Buttons -->
+<div style="margin-top:25px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+
+<a href="/" class="btn btn-primary">
+🔄 New Transaction
+</a>
+
+<a href="/dashboard" class="btn btn-success">
+📊 Dashboard
+</a>
+
+<a href="{{ url_for('download_receipt') }}" class="btn btn-primary">
+📄 Download Receipt
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}

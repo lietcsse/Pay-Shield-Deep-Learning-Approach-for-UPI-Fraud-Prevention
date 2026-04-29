@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}
+UPI Transaction Analysis
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* FORM CARD */
+
+.form-card{
+background:white;
+border-radius:18px;
+padding:35px;
+max-width:650px;
+margin:auto;
+box-shadow:0 20px 45px rgba(0,0,0,0.25);
+animation:fadeIn 0.8s ease-in-out;
+}
+
+/* INPUT FIELDS */
+
+.form-control,
+.form-select{
+border-radius:10px;
+padding:10px;
+font-size:15px;
+}
+
+/* ANALYZE BUTTON */
+
+.analyze-btn{
+background:linear-gradient(to right,#1e3c72,#2a5298);
+border:none;
+color:white;
+padding:13px;
+border-radius:10px;
+font-weight:500;
+width:100%;
+transition:0.3s;
+}
+
+.analyze-btn:hover{
+transform:scale(1.03);
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* FEATURES */
+
+.features{
+margin-top:60px;
+text-align:center;
+color:white;
+}
+
+.feature-card{
+padding:25px;
+border-radius:15px;
+transition:0.3s;
+}
+
+.feature-card:hover{
+background:rgba(255,255,255,0.15);
+transform:translateY(-6px);
+}
+
+.feature-icon{
+font-size:40px;
+margin-bottom:10px;
+}
+
+/* FADE ANIMATION */
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(25px);
+}
+to{
+opacity:1;
+transform:translateY(0px);
+}
+}
+
+</style>
+
+<div class="form-card">
+
+<p class="text-center text-muted mb-4">
+AI-Powered Real-Time Fraud Prevention System
+</p>
+
+
+<form method="POST" action="/predict">
+
+<!-- Sender UPI -->
+
+<div class="mb-3">
+<label class="form-label">Sender UPI ID</label>
+<input 
+type="text"
+name="sender_upi"
+class="form-control"
+placeholder="example@ybl"
+required
+pattern="^[a-zA-Z0-9.\-_]{2,}@(ybl|oksbi|okaxis|okhdfc|upi|paytm|ibl)$"
+title="Enter valid UPI ID (e.g., name@ybl, user@oksbi)"
+oninput="this.value=this.value.toLowerCase()">
+<small id="upiError" style="color:red; display:none;">
+Invalid UPI ID format
+</small>
+
+</div>
+
+<!-- Channel -->
+
+<div class="mb-3">
+<label class="form-label">Transaction Channel</label>
+
+<select name="channel" class="form-select" required>
+
+<option value="">Select Channel</option>
+
+<option value="Mobile App">Mobile App</option>
+<option value="Web">Web</option>
+<option value="QR Code">QR Code</option>
+<option value="API">API</option>
+
+</select>
+
+</div>
+
+<!-- Transaction Type -->
+
+<div class="mb-3">
+
+<label class="form-label">Transaction Type</label>
+
+<select name="transaction_type" class="form-select" required>
+
+<option value="">Select Type</option>
+
+<option value="Bill Payment">Bill Payment</option>
+<option value="Merchant Payment">Merchant Payment</option>
+<option value="peer-to-peer">peer-to-peer</option>
+<option value="Recharge">Recharge</option>
+<option value="Refund">Refund</option>
+
+</select>
+
+</div>
+
+<!-- Amount -->
+
+<div class="mb-4">
+
+<label class="form-label">Transaction Amount (₹)</label>
+
+<input
+type="number"
+name="amount"
+class="form-control"
+placeholder="Enter amount"
+required>
+
+</div>
+
+<button class="analyze-btn">
+🔍 Analyze Transaction
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+<script>
+const upiInput = document.querySelector("input[name='sender_upi']");
+const errorText = document.getElementById("upiError");
+
+upiInput.addEventListener("input", function(){
+    const pattern = /^[a-zA-Z0-9.\-_]{2,}@(ybl|oksbi|okaxis|okhdfc|upi|paytm|ibl)$/;
+    
+  if(pattern.test(value)){
+    errorText.style.display = "none";
+} else {
+    errorText.style.display = "block";
+}
+});
+</script>
+
+{% endblock %} 

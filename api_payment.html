@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Secure API Payment</title>
+
+<style>
+
+body{
+font-family: Arial;
+background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Card */
+.api-card{
+background:white;
+width:450px;
+padding:35px;
+border-radius:15px;
+box-shadow:0px 10px 30px rgba(0,0,0,0.25);
+text-align:center;
+}
+
+/* Heading */
+.api-card h2{
+color:#2c5364;
+margin-bottom:10px;
+}
+
+/* Details */
+.details{
+margin-top:15px;
+background:#f5f7fa;
+padding:15px;
+border-radius:10px;
+text-align:left;
+}
+
+.row{
+margin-bottom:10px;
+}
+
+.label{
+font-weight:bold;
+color:#555;
+}
+
+.value{
+color:#111;
+}
+
+/* Status Box */
+.api-status{
+margin-top:15px;
+padding:12px;
+background:#e8f4fd;
+border-left:4px solid #3498db;
+font-weight:500;
+}
+
+/* Spinner */
+.spinner{
+border:4px solid #f3f3f3;
+border-top:4px solid #2c5364;
+border-radius:50%;
+width:30px;
+height:30px;
+animation:spin 1s linear infinite;
+margin:15px auto;
+display:none;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+/* Button */
+button{
+width:100%;
+padding:12px;
+border:none;
+background:#2c5364;
+color:white;
+font-size:16px;
+border-radius:8px;
+cursor:pointer;
+margin-top:15px;
+transition:0.3s;
+}
+
+button:hover{
+background:#1b3b47;
+}
+
+/* Security */
+.secure{
+color:green;
+font-size:14px;
+margin-top:10px;
+}
+
+.success{
+color:green;
+font-weight:600;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="api-card">
+
+<h2>⚙️ Secure API Payment Gateway</h2>
+
+<p style="color:#777;">Processing transaction via backend API</p>
+
+<div class="details">
+
+<div class="row">
+<span class="label">Sender UPI:</span><br>
+<span class="value">{{ sender }}</span>
+</div>
+
+
+
+<div class="row">
+<span class="label">Amount:</span><br>
+<span class="value">₹ {{ amount }}</span>
+</div>
+
+<div class="row">
+<span class="label">Transaction ID:</span><br>
+<span class="value" id="txnId"></span>
+</div>
+
+</div>
+
+<div id="status" class="api-status">
+🔄 Connecting to payment server...
+</div>
+
+<div class="spinner" id="spinner"></div>
+
+<div class="secure">
+🔒 Secured with Fraud Detection & API Validation
+</div>
+
+<form id="apiForm" action="/confirm_api_payment" method="POST">
+<button id="payBtn">Authorize API Transaction</button>
+</form>
+
+</div>
+
+<script>
+
+// Generate fake transaction ID
+document.getElementById("txnId").innerText =
+"TXN" + Math.floor(Math.random()*1000000000);
+
+// Elements
+const status = document.getElementById("status");
+const spinner = document.getElementById("spinner");
+const form = document.getElementById("apiForm");
+const btn = document.getElementById("payBtn");
+
+// Simulate API steps
+setTimeout(()=>{
+status.innerText = "🔐 Verifying UPI details...";
+},2000);
+
+setTimeout(()=>{
+status.innerText = "🧠 Running fraud analysis...";
+},4000);
+
+setTimeout(()=>{
+status.innerHTML = "<span class='success'>✅ Ready for authorization</span>";
+},6000);
+
+// On submit
+form.addEventListener("submit", function(){
+spinner.style.display = "block";
+btn.innerText = "Processing...";
+btn.disabled = true;
+status.innerText = "📡 Sending request to bank...";
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}
+Secure Web Payment
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.web-wrapper{
+max-width:450px;
+margin:auto;
+text-align:center;
+}
+
+/* Card UI */
+.web-box{
+border-radius:20px;
+padding:30px;
+background:#f8f9fa;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Amount */
+.amount{
+font-size:26px;
+font-weight:600;
+color:#1e3c72;
+margin-bottom:10px;
+}
+
+/* Sender */
+.sender{
+font-size:15px;
+color:#555;
+margin-bottom:5px;
+}
+
+/* Type */
+.type{
+font-size:14px;
+color:#2c5364;
+margin-bottom:10px;
+}
+
+/* Status */
+.status{
+font-weight:600;
+margin-bottom:10px;
+}
+
+/* Spinner */
+.spinner{
+border:4px solid #f3f3f3;
+border-top:4px solid #1e3c72;
+border-radius:50%;
+width:30px;
+height:30px;
+animation:spin 1s linear infinite;
+margin:10px auto;
+display:none;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+/* Button */
+.btn-pay{
+background:linear-gradient(90deg,#1e3c72,#2a5298);
+border:none;
+color:white;
+padding:12px;
+border-radius:10px;
+width:100%;
+margin-bottom:10px;
+transition:0.3s;
+}
+
+.btn-pay:hover{
+transform:translateY(-2px);
+}
+
+.success{
+color:green;
+font-weight:600;
+}
+
+/* 🔔 Notification */
+.notification{
+position:fixed;
+top:20px;
+right:-350px;
+width:280px;
+background:white;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.25);
+padding:15px;
+transition:0.5s;
+z-index:999;
+cursor:pointer;
+}
+
+.notification.show{
+right:20px;
+}
+
+.notif-header{
+font-weight:600;
+margin-bottom:5px;
+}
+
+.notif-body{
+font-size:14px;
+color:#333;
+}
+
+.notif-footer{
+font-size:12px;
+color:#888;
+margin-top:5px;
+}
+
+/* Steps */
+.step{
+font-size:13px;
+margin:5px 0;
+padding:6px;
+background:#fff;
+border-radius:6px;
+}
+
+.step.active{
+background:#d1f7d6;
+color:#1e7e34;
+font-weight:600;
+}
+
+.step.processing{
+background:#fff3cd;
+color:#856404;
+font-weight:600;
+}
+
+</style>
+
+<div class="web-wrapper">
+
+<h4>🌐 Secure Web Payment</h4>
+
+<div class="web-box">
+
+<p>Web Payment Gateway</p>
+
+<div class="amount">
+₹{{ amount }}
+</div>
+
+<div class="sender">
+Sender: {{ sender }}
+</div>
+
+<div class="type">
+Channel: Web | Type: {{ session.get('transaction_type') }}
+</div>
+
+<div id="txnId" style="font-size:14px; color:#777; margin-bottom:10px;"></div>
+
+<div id="status" class="status text-warning">
+⏳ Initializing secure transaction...
+</div>
+
+<div class="spinner" id="spinner"></div>
+
+<!-- Steps -->
+<div style="margin-top:10px;">
+    <div class="step" id="step1">✔ Request Created</div>
+    <div class="step" id="step2">⏳ Bank Verification</div>
+    <div class="step" id="step3">⏳ UPI Gateway Processing</div>
+    <div class="step" id="step4">⏳ Final Confirmation</div>
+</div>
+
+<form id="webForm" action="{{ url_for('confirm_web_payment') }}" method="POST">
+
+<button class="btn-pay" id="payBtn">
+Proceed to Pay
+</button>
+
+</form>
+
+<a href="/" class="btn btn-outline-secondary w-100">
+Cancel Payment
+</a>
+
+</div>
+
+</div>
+
+<!-- 🔔 Notification -->
+<div id="notification" class="notification">
+
+<div class="notif-header">
+🌐 Web Payment Alert
+</div>
+
+<div class="notif-body">
+₹{{ amount }} payment request from {{ sender }}
+</div>
+
+<div class="notif-footer">
+Tap to view details
+</div>
+
+</div>
+
+<!-- 🔊 Sound -->
+<audio id="notifSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+
+// Transaction ID
+document.getElementById("txnId").innerText =
+"Txn ID: WEB" + Math.floor(Math.random()*1000000000);
+
+// Elements
+const status = document.getElementById("status");
+const spinner = document.getElementById("spinner");
+const form = document.getElementById("webForm");
+const btn = document.getElementById("payBtn");
+const notif = document.getElementById("notification");
+
+// 🔔 Notification popup
+setTimeout(function(){
+    notif.classList.add("show");
+    document.getElementById("notifSound").play();
+}, 1500);
+
+setTimeout(function(){
+    notif.classList.remove("show");
+}, 5500);
+
+notif.addEventListener("click", function(){
+    window.scrollTo({top:0, behavior:"smooth"});
+});
+
+// Step simulation
+setTimeout(()=>{
+status.innerText = "📡 Connecting to bank server...";
+document.getElementById("step1").classList.add("active");
+},2000);
+
+setTimeout(()=>{
+status.innerText = "🏦 Bank verification in progress...";
+document.getElementById("step2").classList.add("processing");
+},3500);
+
+setTimeout(()=>{
+document.getElementById("step2").classList.remove("processing");
+document.getElementById("step2").classList.add("active");
+
+document.getElementById("step3").classList.add("processing");
+status.innerText = "🔐 UPI gateway processing...";
+},5000);
+
+setTimeout(()=>{
+document.getElementById("step3").classList.remove("processing");
+document.getElementById("step3").classList.add("active");
+
+document.getElementById("step4").classList.add("processing");
+status.innerText = "⏳ Final authorization...";
+},6500);
+
+setTimeout(()=>{
+document.getElementById("step4").classList.remove("processing");
+document.getElementById("step4").classList.add("active");
+
+status.innerHTML = "<span class='success'>🔒 Ready to confirm payment</span>";
+},8000);
+
+// On submit
+form.addEventListener("submit", function(){
+
+status.innerText = "Processing payment...";
+spinner.style.display = "block";
+
+btn.innerText = "Processing...";
+btn.disabled = true;
+
+});
+
+</script>
+
+{% endblock %}

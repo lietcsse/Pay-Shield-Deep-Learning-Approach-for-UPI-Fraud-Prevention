@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}
+OTP Verification
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* Center Card Layout */
+.otp-wrapper{
+max-width:420px;
+margin:auto;
+text-align:center;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+margin-top:60px;
+}
+
+/* Subtitle */
+.otp-subtitle{
+color:#6c757d;
+margin-bottom:20px;
+}
+
+/* Amount */
+.otp-amount{
+font-size:18px;
+font-weight:600;
+color:#1e3c72;
+margin-bottom:15px;
+}
+
+/* OTP Input */
+.otp-input{
+font-size:22px;
+text-align:center;
+letter-spacing:10px;
+font-weight:600;
+height:55px;
+border-radius:10px;
+}
+
+/* Input Focus */
+.otp-input:focus{
+border-color:#2a5298;
+box-shadow:0 0 0 0.2rem rgba(42,82,152,0.15);
+}
+
+/* Verify Button */
+.btn-verify{
+background:linear-gradient(90deg,#1e3c72,#2a5298);
+border:none;
+border-radius:10px;
+padding:10px;
+font-weight:500;
+color:white;
+transition:0.3s ease;
+}
+
+.btn-verify:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Secure Text */
+.secure-text{
+font-size:14px;
+font-weight:500;
+color:#28a745;
+margin-top:15px;
+}
+
+/* Timer */
+.timer{
+font-weight:600;
+margin-bottom:15px;
+}
+
+/* Expired Text */
+.expired-text{
+color:red;
+font-weight:600;
+}
+
+</style>
+
+<div class="otp-wrapper">
+
+<p class="otp-subtitle">
+Enter the 6-digit OTP sent to authenticate your transaction.
+</p>
+
+<div class="otp-amount">
+Amount: ₹{{ session.get('amount') }}
+</div>
+
+{% if message %}
+
+<div class="alert alert-success">
+{{ message }}
+</div>
+
+<!-- ✅ Auto Redirect after success -->
+<script>
+setTimeout(function(){
+    window.location.href = "/result";
+}, 2000);
+</script>
+
+{% endif %}
+
+{% if error %}
+
+<div class="alert alert-danger">
+{{ error }}
+</div>
+{% endif %}
+
+<!-- Timer -->
+
+<div id="timer"
+class="timer text-danger"
+data-expiry="{{ expiry | default(120) }}">
+</div>
+
+<form action="/verify_otp" method="POST">
+
+<div class="mb-4">
+<input type="text"
+name="otp"
+maxlength="6"
+pattern="[0-9]{6}"
+inputmode="numeric"
+oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+class="form-control otp-input"
+placeholder="------"
+required
+autofocus
+id="otpInput">
+</div>
+
+<button type="submit"
+class="btn btn-verify w-100"
+id="verifyBtn">
+Verify OTP
+</button>
+
+</form>
+
+<!-- Resend OTP -->
+
+<form action="/resend_otp"
+method="POST"
+class="mt-3"
+id="resendForm"
+style="display:none;">
+
+<button type="submit"
+class="btn btn-warning w-100">
+Resend OTP
+</button>
+
+</form>
+
+<div class="secure-text">
+🔒 Secure Transaction Authentication
+</div>
+
+<!-- ✅ Cancel confirmation -->
+<a href="/"
+onclick="return confirm('Are you sure you want to cancel the transaction?')"
+class="btn btn-outline-secondary w-100 mt-3">
+Cancel Transaction
+</a>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+const timerElement=document.getElementById("timer");
+const verifyBtn=document.getElementById("verifyBtn");
+const otpInput=document.getElementById("otpInput");
+const resendForm=document.getElementById("resendForm");
+
+let timeLeft=parseInt(timerElement.dataset.expiry);
+
+function formatTime(seconds){
+let minutes=Math.floor(seconds/60);
+let secs=seconds%60;
+return minutes+":"+(secs<10?"0":"")+secs;
+}
+
+const countdown=setInterval(function(){
+
+if(timeLeft<=0){
+
+clearInterval(countdown);
+
+timerElement.innerHTML=
+"<span class='expired-text'>OTP Expired!</span>";
+
+verifyBtn.disabled=true;
+otpInput.disabled=true;
+
+resendForm.style.display="block";
+
+}else{
+
+timerElement.innerHTML=
+"OTP expires in: "+formatTime(timeLeft);
+
+}
+
+timeLeft--;
+
+},1000);
+
+/* ✅ Auto submit OTP when 6 digits entered */
+otpInput.addEventListener("input", function(){
+    if(this.value.length === 6){
+        this.form.submit();
+    }
+});
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}
+Scan & Pay via QR
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.qr-wrapper{
+max-width:500px;
+margin:auto;
+text-align:center;
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+margin-top:60px;
+}
+
+.qr-subtitle{
+color:#6c757d;
+margin-bottom:15px;
+}
+
+.qr-amount{
+font-size:22px;
+font-weight:600;
+color:#1e3c72;
+margin-bottom:15px;
+}
+
+.qr-img{
+width:220px;
+margin:15px 0;
+padding:15px;
+background:#f8f9fa;
+border-radius:15px;
+}
+
+/* Status */
+.status{
+font-weight:600;
+margin-top:10px;
+}
+
+/* Spinner */
+.spinner{
+border:4px solid #f3f3f3;
+border-top:4px solid #1e3c72;
+border-radius:50%;
+width:30px;
+height:30px;
+animation:spin 1s linear infinite;
+margin:10px auto;
+display:none;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+.btn-confirm{
+background:linear-gradient(90deg,#1e3c72,#2a5298);
+border:none;
+border-radius:10px;
+padding:10px;
+color:white;
+transition:0.3s;
+}
+
+.btn-confirm:hover{
+transform:translateY(-2px);
+}
+
+</style>
+
+<div class="qr-wrapper">
+
+<p class="qr-subtitle">
+Scan this QR using any UPI app (PhonePe / GPay / Paytm)
+</p>
+
+<div class="qr-amount">
+Amount: ₹{{ amount }}
+</div>
+
+<!-- QR -->
+<img src="{{ url_for('static', filename='qr_code.png') }}"
+class="qr-img">
+
+<!-- Status -->
+<div id="status" class="status text-warning">
+⏳ Waiting for payment...
+</div>
+
+<div class="spinner" id="spinner"></div>
+
+<hr>
+
+<form id="qrForm" action="/confirm_qr_payment" method="POST">
+<button type="submit" class="btn btn-confirm w-100" id="confirmBtn">
+I Have Completed Payment
+</button>
+</form>
+
+<a href="/" 
+onclick="return confirm('Cancel this transaction?')"
+class="btn btn-outline-secondary w-100 mt-3">
+Cancel Transaction
+</a>
+
+</div>
+
+<script>
+
+// 🔄 PAYMENT PROCESSING EFFECT
+const form = document.getElementById("qrForm");
+const status = document.getElementById("status");
+const spinner = document.getElementById("spinner");
+
+form.addEventListener("submit", function(){
+
+status.innerText = "Processing payment...";
+status.classList.remove("text-warning");
+status.classList.add("text-info");
+
+spinner.style.display = "block";
+
+});
+
+// ✅ OPTIONAL: AUTO SUCCESS (can remove if backend handles)
+setTimeout(function(){
+status.innerText = "✅ Payment detected!";
+status.classList.remove("text-warning");
+status.classList.add("text-success");
+spinner.style.display = "none";
+}, 8000);
+
+</script>
+
+{% endblock %}

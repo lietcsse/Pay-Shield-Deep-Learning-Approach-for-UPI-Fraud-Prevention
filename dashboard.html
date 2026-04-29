@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}
+Fraud Detection Dashboard
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.dashboard-wrapper{
+display:flex;
+gap:20px;
+}
+
+.sidebar{
+width:220px;
+min-height:80vh;
+background:linear-gradient(180deg,#141e30,#243b55);
+padding:20px;
+border-radius:15px;
+color:white;
+}
+
+.sidebar h5{
+margin-bottom:25px;
+}
+
+.sidebar a{
+display:block;
+padding:10px;
+margin-bottom:10px;
+text-decoration:none;
+color:#dcdcdc;
+border-radius:8px;
+transition:0.2s;
+}
+
+.sidebar a:hover{
+background:rgba(255,255,255,0.1);
+color:white;
+}
+
+.main-content{
+flex:1;
+}
+
+.card-box{
+background:white;
+border-radius:15px;
+padding:20px;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+margin-bottom:20px;
+}
+
+.kpi-card{
+text-align:center;
+}
+
+.kpi-card h6{
+color:#777;
+}
+
+.kpi-card h3{
+font-weight:600;
+}
+
+.badge-approved{
+background-color:#e6f4ea;
+color:#28a745;
+padding:5px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+.badge-fraud{
+background-color:#fdecea;
+color:#dc3545;
+padding:5px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+.table thead{
+background:#f7f7f7;
+}
+
+.risk-bar{
+width:120px;
+height:8px;
+background:#eee;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:4px;
+}
+
+.risk-fill{
+height:8px;
+}
+
+.risk-high{
+background:#dc3545;
+}
+
+.risk-medium{
+background:#ffc107;
+}
+
+.risk-low{
+background:#28a745;
+}
+
+</style>
+
+
+<div class="dashboard-wrapper">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+<h5>UPI SecurePay</h5>
+<a href="/dashboard">Dashboard</a>
+<a href="/">New Transaction</a>
+</div>
+
+
+<!-- MAIN CONTENT -->
+
+<div class="main-content">
+
+<!-- KPI CARDS -->
+
+<div class="row mb-4">
+
+<div class="col-md-3">
+<div class="card-box kpi-card">
+<h6>Total Transactions</h6>
+<h3>{{ total_transactions | default(0) }}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card-box kpi-card">
+<h6>Approved</h6>
+<h3 class="text-success">{{ approved_transactions | default(0) }}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card-box kpi-card">
+<h6>Fraud Detected</h6>
+<h3 class="text-danger">{{ fraud_transactions | default(0) }}</h3>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card-box kpi-card">
+<h6>High Risk</h6>
+<h3 class="text-warning">{{ high_risk | default(0) }}</h3>
+</div>
+</div>
+
+</div>
+
+
+<!-- CHARTS -->
+
+<div class="row">
+
+<div class="col-md-6">
+
+<div class="card-box">
+<h6 class="mb-3">Transaction Channel Distribution</h6>
+<canvas id="channelChart"></canvas>
+</div>
+
+</div>
+
+
+<div class="col-md-6">
+
+<div class="card-box">
+<h6 class="mb-3">Fraud vs Approved</h6>
+<canvas id="fraudChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- TRANSACTION TABLE -->
+
+<div class="card-box mt-4">
+
+<h6 class="mb-3">Recent Transactions</h6>
+
+<table class="table table-hover">
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Sender</th>
+<th>Channel</th>
+<th>Type</th>
+<th>Amount</th>
+<th>Risk</th>
+<th>Status</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for tx in transactions %}
+
+<tr>
+
+<td>{{ tx[0] }}</td>
+<td>{{ tx[1] }}</td>
+<td>{{ tx[2] }}</td>
+<td>{{ tx[3] }}</td>
+<td>₹{{ tx[4] }}</td>
+
+<td>
+
+<div class="risk-bar">
+
+<div class="risk-fill
+{% if tx[5] > 0.7 %}
+risk-high
+{% elif tx[5] > 0.4 %}
+risk-medium
+{% else %}
+risk-low
+{% endif %}
+"
+style="width: {{ (tx[5]*100)|round(2) }}%;">
+</div>
+
+</div>
+
+<small>{{ (tx[5]*100)|round(2) }}%</small>
+
+</td>
+
+<td>
+
+{% if tx[6] == "Approved" %}
+<span class="badge-approved">Approved</span>
+{% else %}
+<span class="badge-fraud">Fraud</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+
+<!-- PAGINATION -->
+
+<div style="text-align:center;margin-top:20px;">
+
+{% if page > 1 %}
+<a href="/dashboard?page={{ page-1 }}" class="btn btn-sm btn-primary">Previous</a>
+{% endif %}
+
+<span style="margin:0 15px;">Page {{ page }} of {{ total_pages }}</span>
+
+{% if page < total_pages %}
+<a href="/dashboard?page={{ page+1 }}" class="btn btn-sm btn-primary">Next</a>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const dashboardData = {
+
+mobile: JSON.parse('{{ mobile_count | default(0) | tojson }}'),
+web: JSON.parse('{{ web_count | default(0) | tojson }}'),
+qr: JSON.parse('{{ qr_count | default(0) | tojson }}'),
+api: JSON.parse('{{ api_count | default(0) | tojson }}'),
+
+fraud: JSON.parse('{{ fraud_transactions | default(0) | tojson }}'),
+approved: JSON.parse('{{ approved_transactions | default(0) | tojson }}')
+
+};
+
+
+new Chart(
+document.getElementById("channelChart"),
+{
+type:"pie",
+data:{
+labels:["Mobile App","Web","QR Code","API"],
+datasets:[{
+data:[
+dashboardData.mobile,
+dashboardData.web,
+dashboardData.qr,
+dashboardData.api
+],
+backgroundColor:[
+"#36A2EB",
+"#4BC0C0",
+"#FFCE56",
+"#FF6384"
+]
+}]
+}
+}
+);
+
+
+new Chart(
+document.getElementById("fraudChart"),
+{
+type:"bar",
+data:{
+labels:["Fraud","Approved"],
+datasets:[{
+label:"Transactions",
+data:[
+dashboardData.fraud,
+dashboardData.approved
+],
+backgroundColor:[
+"#dc3545",
+"#28a745"
+]
+}]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{display:false}
+}
+}
+}
+);
+
+</script>
+
+{% endblock %}   
